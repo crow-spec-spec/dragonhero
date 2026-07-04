@@ -1,0 +1,608 @@
+/* style.css - Premium Retro Fantasy UI Styling */
+
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;600;700&display=swap');
+
+:root {
+    --bg-dark: #0f1016;
+    --panel-bg: rgba(22, 24, 37, 0.75);
+    --gold-glow: #e59b12;
+    --gold-border: #b8860b;
+    --green-health: #38b764;
+    --blue-mana: #29adff;
+    --red-alert: #ff77a8;
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(22, 24, 37, 0.9) 0%, rgba(15, 16, 22, 1) 90%),
+        radial-gradient(circle at 80% 80%, rgba(37, 113, 121, 0.15) 0%, transparent 50%);
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    padding: 20px;
+}
+
+/* Base App Frame */
+.app-container {
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    gap: 20px;
+    width: 100%;
+    max-width: 1280px;
+    height: 85vh;
+    min-height: 600px;
+}
+
+/* Glassmorphic Panels */
+.glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid var(--gold-border);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(229, 155, 18, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.panel-header {
+    font-family: 'VT323', monospace;
+    font-size: 1.8rem;
+    color: var(--gold-glow);
+    text-shadow: 0 0 10px rgba(229, 155, 18, 0.3);
+    border-bottom: 2px solid rgba(229, 155, 18, 0.2);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Left Panel: Stats Dashboard */
+.status-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-label {
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+}
+
+.stat-val {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* Custom Progress Bars */
+.progress-bar-container {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    height: 18px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2);
+}
+
+.bar-health { background: var(--green-health); }
+.bar-mana { background: var(--blue-mana); }
+.bar-exp { background: var(--gold-glow); }
+
+.bar-text {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffff;
+    text-shadow: 1px 1px 2px #000;
+}
+
+/* Center Panel: Main Viewport & Canvas */
+.center-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    height: 100%;
+}
+
+.canvas-container {
+    position: relative;
+    flex: 1;
+    background: #000;
+    border: 3px solid var(--gold-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+/* Interactive overlays (Start, Game Over, Victory screen) */
+.overlay-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 16, 22, 0.9);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+    z-index: 10;
+}
+
+.overlay-screen.active {
+    display: flex;
+}
+
+.title-retro {
+    font-family: 'VT323', monospace;
+    font-size: 3.5rem;
+    color: var(--gold-glow);
+    text-shadow: 0 0 15px rgba(229, 155, 18, 0.4);
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.title-dead {
+    font-family: 'VT323', monospace;
+    font-size: 3.5rem;
+    color: var(--red-alert);
+    text-shadow: 0 0 15px rgba(255, 119, 168, 0.4);
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+.desc-retro {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.btn-retro {
+    background: linear-gradient(135deg, var(--gold-glow) 0%, #b8860b 100%);
+    border: 2px solid #ffffff;
+    border-radius: 8px;
+    color: #1a1c2c;
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    padding: 10px 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(229, 155, 18, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+}
+
+.btn-retro:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(229, 155, 18, 0.5);
+}
+
+.btn-retro:active {
+    transform: translateY(0);
+}
+
+/* Dialogue Box Overlay (Bottom of Canvas) */
+.dialogue-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(0deg, rgba(15, 16, 22, 0.95) 0%, rgba(22, 24, 37, 0.8) 100%);
+    border-top: 3px solid var(--gold-border);
+    padding: 15px 25px;
+    display: none; /* Controlled dynamically in JS */
+    z-index: 12;
+}
+
+.dialogue-overlay.active {
+    display: block;
+    animation: slideUp 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.dialogue-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialogue-speaker {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--gold-glow);
+    text-shadow: 0 0 8px rgba(229, 155, 18, 0.2);
+    text-transform: uppercase;
+}
+
+.dialogue-text {
+    font-family: 'VT323', monospace;
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    line-height: 1.4;
+    min-height: 50px;
+}
+
+.btn-dialogue-next {
+    align-self: flex-end;
+    background: var(--gold-border);
+    border: 1px solid #ffffff;
+    border-radius: 4px;
+    color: #ffffff;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    padding: 4px 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-dialogue-next:hover {
+    background: var(--gold-glow);
+}
+
+/* Modal Shop & Blacksmith Overlays */
+.modal-shop-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 16, 22, 0.85);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 15;
+    padding: 20px;
+}
+
+.modal-shop-overlay.active {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.shop-panel {
+    background: rgba(22, 24, 37, 0.95);
+    border: 3px solid var(--gold-border);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 440px;
+    padding: 25px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.shop-title {
+    font-family: 'VT323', monospace;
+    font-size: 2.2rem;
+    color: var(--gold-glow);
+    text-align: center;
+    border-bottom: 2px solid rgba(229, 155, 18, 0.2);
+    padding-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.shop-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.shop-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.shop-item {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: border-color 0.2s;
+}
+
+.shop-item:hover {
+    border-color: rgba(229, 155, 18, 0.5);
+}
+
+.shop-item-icon {
+    font-size: 2.2rem;
+}
+
+.shop-item-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.shop-item-name {
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.shop-item-cost {
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+    color: var(--gold-glow);
+}
+
+.btn-buy {
+    background: linear-gradient(135deg, var(--gold-glow) 0%, #b8860b 100%);
+    border: 1px solid #ffffff;
+    border-radius: 6px;
+    color: #1a1c2c;
+    font-family: 'VT323', monospace;
+    font-size: 1.25rem;
+    padding: 6px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+
+.btn-buy:hover {
+    transform: scale(1.05);
+}
+
+.btn-close-shop {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    padding: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-close-shop:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Skills Action Bar */
+.action-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(22, 24, 37, 0.9);
+    border: 2px solid rgba(229, 155, 18, 0.4);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.skill-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.skill-btn {
+    width: 52px;
+    height: 52px;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid var(--gold-border);
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.skill-btn:hover {
+    border-color: var(--gold-glow);
+    box-shadow: 0 0 10px rgba(229, 155, 18, 0.4);
+    transform: scale(1.05);
+}
+
+.skill-key {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    font-size: 0.65rem;
+    background: rgba(0,0,0,0.8);
+    color: var(--gold-glow);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-family: monospace;
+}
+
+.skill-label {
+    font-family: 'VT323', monospace;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Right Panel: Inventory & Logs */
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.inv-slot {
+    background: rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(229, 155, 18, 0.2);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.inv-slot:hover {
+    border-color: var(--gold-glow);
+    background: rgba(229, 155, 18, 0.08);
+}
+
+.inv-icon {
+    font-size: 2rem;
+    margin-bottom: 4px;
+}
+
+.inv-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: var(--gold-glow);
+    color: #000000;
+    font-size: 0.75rem;
+    font-weight: bold;
+    border-radius: 10px;
+    padding: 2px 6px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.inv-name {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Combat Log Feed */
+.combat-log-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 150px;
+}
+
+.combat-log {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    overflow-y: auto;
+    word-break: break-all;
+}
+
+/* Virtual D-pad controls for mobile overlay */
+.mobile-controls {
+    display: none;
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 5;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.dpad-row {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-pad {
+    width: 44px;
+    height: 44px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid var(--gold-border);
+    border-radius: 50%;
+    color: var(--text-primary);
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.btn-pad:active {
+    background: var(--gold-border);
+    color: #000;
+}
+
+/* Keyframes Animations */
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive / Layout updates */
+@media(max-width: 1024px) {
+    .app-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        height: auto;
+        padding-bottom: 40px;
+    }
+    .canvas-container {
+        height: 50vh;
+    }
+    .mobile-controls {
+        display: flex;
+    }
+}

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest of Embers: Pixel Dragon RPG</title>
+    <meta name="description" content="A premium HTML5 Canvas pixel-art adventure RPG. Wake up in a grand castle, prepare in the village, and escape the forest!">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Left Panel: Character Dashboard -->
+        <aside class="glass-panel" id="dashboardPanel">
+            <h2 class="panel-header">Dragon Status</h2>
+            <div class="status-list">
+                
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>Level</span>
+                        <span class="stat-val" id="lblLevel">1</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>HP</span>
+                        <span class="stat-val" id="lblHP">100 / 100</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar bar-health" id="barHP" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>MP</span>
+                        <span class="stat-val" id="lblMP">50 / 50</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar bar-mana" id="barMP" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>EXP</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar bar-exp" id="barXP" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-item" style="margin-top: 10px;">
+                    <div class="stat-label">
+                        <span>Gold Coins</span>
+                        <span class="stat-val" style="color: #ffcd75;" id="lblGold">50</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>Attack Power</span>
+                        <span class="stat-val" style="color: #ef7d57;" id="lblATK">18</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>Defense Power</span>
+                        <span class="stat-val" style="color: #4b5bab;" id="lblDEF">6</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <span>Forest Floor</span>
+                        <span class="stat-val" style="color: #ef7d57;" id="lblFloor">1</span>
+                    </div>
+                </div>
+
+                <div class="stat-item" style="border-top: 1px solid rgba(229, 155, 18, 0.2); padding-top: 15px; margin-top: 5px;">
+                    <div class="stat-label" style="text-align: center; width: 100%;">
+                        <span id="objectiveStatus">Portal Sealed: Defeat 5 monsters.</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Center Panel: The Game Area -->
+        <main class="center-panel">
+            
+            <div class="canvas-container">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- Overlay 1: Start Screen -->
+                <div class="overlay-screen active" id="screenStart">
+                    <h1 class="title-retro">Forest of Embers</h1>
+                    <p class="desc-retro">
+                        You wake up as a baby dragon in a grand castle. Talk to the Dragon King in the throne room, prepare yourself in the village shops, and cross the bridges to escape the forest curse!
+                    </p>
+                    <div style="margin-bottom: 25px; color: var(--gold-glow); font-family: 'VT323', monospace; font-size: 1.1rem; line-height: 1.6;">
+                        <div>Move: WASD / Arrow Keys</div>
+                        <div>Talk / Inspect / Open: F Key</div>
+                        <div>Shoot Flame Breath: Spacebar</div>
+                        <div>Melee Tail Swipe: E key</div>
+                        <div>Dragon Heal: Q key</div>
+                    </div>
+                    <button class="btn-retro" id="btnStart">Wake Up</button>
+                </div>
+
+                <!-- Overlay 2: Game Over Screen -->
+                <div class="overlay-screen" id="screenGameOver">
+                    <h1 class="title-dead">Dragon Defeated</h1>
+                    <p class="desc-retro">
+                        Your scales cracked, and the forest creatures overwhelmed you...
+                    </p>
+                    <button class="btn-retro" id="btnRestart">Revive Dragon</button>
+                </div>
+
+                <!-- Overlay 3: Victory Screen -->
+                <div class="overlay-screen" id="screenVictory">
+                    <h1 class="title-retro" style="color: #80dd72;">Portal Entered</h1>
+                    <p class="desc-retro">
+                        You successfully jumped through the portal, escaping to a deeper, more dangerous part of the forest!
+                    </p>
+                    <button class="btn-retro" id="btnNextFloor">Next Floor</button>
+                </div>
+
+                <!-- Dialogue Modal Overlay -->
+                <div class="dialogue-overlay" id="screenDialogue">
+                    <div class="dialogue-box">
+                        <div class="dialogue-speaker" id="lblSpeaker">King Ignis</div>
+                        <div class="dialogue-text" id="lblDialogueText">Waken at last, child of the flame! Our kingdom has been sealed by a dark forest curse.</div>
+                        <button class="btn-dialogue-next" id="btnDialogueNext">Next</button>
+                    </div>
+                </div>
+
+                <!-- Potion Merchant Shop Modal -->
+                <div class="modal-shop-overlay" id="screenShop">
+                    <div class="shop-panel">
+                        <h3 class="shop-title">Pip's Potion Stall</h3>
+                        <p class="shop-desc">Spend gold coins to buy travel supplies.</p>
+                        
+                        <div class="shop-items">
+                            <div class="shop-item">
+                                <span class="shop-item-icon">🧪</span>
+                                <div class="shop-item-details">
+                                    <span class="shop-item-name">Health Potion</span>
+                                    <span class="shop-item-cost">15 Gold</span>
+                                </div>
+                                <button class="btn-buy" id="btnBuyHealthPotion">Buy</button>
+                            </div>
+                            <div class="shop-item">
+                                <span class="shop-item-icon" style="color: var(--blue-mana);">🧪</span>
+                                <div class="shop-item-details">
+                                    <span class="shop-item-name">Mana Potion</span>
+                                    <span class="shop-item-cost">15 Gold</span>
+                                </div>
+                                <button class="btn-buy" id="btnBuyManaPotion">Buy</button>
+                            </div>
+                        </div>
+                        <button class="btn-close-shop" id="btnCloseShop">Close Stall</button>
+                    </div>
+                </div>
+
+                <!-- Blacksmith Forge Modal -->
+                <div class="modal-shop-overlay" id="screenBlacksmith">
+                    <div class="shop-panel">
+                        <h3 class="shop-title" style="color: #ef7d57;">Kael's Heavy Forge</h3>
+                        <p class="shop-desc">Enhance your claws and scales using gold coins.</p>
+                        
+                        <div class="shop-items">
+                            <div class="shop-item">
+                                <span class="shop-item-icon">💅</span>
+                                <div class="shop-item-details">
+                                    <span class="shop-item-name">Sharp Claws (+6 Attack)</span>
+                                    <span class="shop-item-cost" id="lblClawCost">25 Gold</span>
+                                </div>
+                                <button class="btn-buy" id="btnUpgradeClaws" style="background: linear-gradient(135deg, #ef7d57 0%, #b13e53 100%);">Forge</button>
+                            </div>
+                            <div class="shop-item">
+                                <span class="shop-item-icon">🛡️</span>
+                                <div class="shop-item-details">
+                                    <span class="shop-item-name">Hard Scales (+3 Defense)</span>
+                                    <span class="shop-item-cost" id="lblScaleCost">20 Gold</span>
+                                </div>
+                                <button class="btn-buy" id="btnUpgradeScales" style="background: linear-gradient(135deg, #ef7d57 0%, #b13e53 100%);">Forge</button>
+                            </div>
+                        </div>
+                        <button class="btn-close-shop" id="btnCloseBlacksmith">Close Forge</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Virtual Controller -->
+                <div class="mobile-controls">
+                    <div class="btn-pad" id="padUp">▲</div>
+                    <div class="dpad-row">
+                        <div class="btn-pad" id="padLeft">◀</div>
+                        <div class="btn-pad" style="opacity: 0; cursor: default;"></div>
+                        <div class="btn-pad" id="padRight">▶</div>
+                    </div>
+                    <div class="btn-pad" id="padDown">▼</div>
+                </div>
+
+            </div>
+
+            <!-- Skills & Actions Bar -->
+            <div class="action-bar">
+                
+                <div class="skill-slot" id="skillFlame">
+                    <button class="skill-btn" style="color: #ef7d57;">🔥<span class="skill-key">Space</span></button>
+                    <span class="skill-label">Flame Breath</span>
+                </div>
+
+                <div class="skill-slot" id="skillSwipe">
+                    <button class="skill-btn" style="color: #a7f070;">💥<span class="skill-key">E</span></button>
+                    <span class="skill-label">Tail Swipe</span>
+                </div>
+
+                <div class="skill-slot" id="skillHeal">
+                    <button class="skill-btn" style="color: #80dd72;">💚<span class="skill-key">Q</span></button>
+                    <span class="skill-label">Dragon Heal</span>
+                </div>
+
+                <div class="skill-slot" id="btnInteract">
+                    <button class="skill-btn" style="color: #ffcd75;">✊<span class="skill-key">F</span></button>
+                    <span class="skill-label">Interact</span>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Right Panel: Inventory & Logs -->
+        <aside class="glass-panel">
+            <h2 class="panel-header">Inventory</h2>
+            <div class="inventory-grid">
+                
+                <div class="inv-slot" id="invHealthPotion">
+                    <div class="inv-icon">🧪</div>
+                    <div class="inv-badge" id="countHealthPotion">1</div>
+                    <span class="inv-name">Health Potion</span>
+                </div>
+
+                <div class="inv-slot" id="invManaPotion">
+                    <div class="inv-icon">🧪</div>
+                    <div class="inv-badge" style="background: var(--blue-mana);" id="countManaPotion">1</div>
+                    <span class="inv-name">Mana Potion</span>
+                </div>
+
+                <div class="inv-slot" style="grid-column: span 2; cursor: default;">
+                    <div class="inv-icon">💎</div>
+                    <div class="inv-badge" style="background: var(--red-alert);" id="countGems">0</div>
+                    <span class="inv-name">Fire Rubies</span>
+                </div>
+
+            </div>
+
+            <h2 class="panel-header" style="margin-top: 10px;">Forest Feed</h2>
+            <div class="combat-log-container">
+                <div class="combat-log" id="combatLog">
+                    <div>[SYSTEM] Welcome to Forest of Embers. Ready player dragon...</div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Load Game Engine modularly to prevent token limit errors -->
+    <script type="module" src="game.js"></script>
+
+</body>
+</html>
